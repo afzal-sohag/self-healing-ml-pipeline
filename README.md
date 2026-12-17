@@ -1,86 +1,59 @@
 # Self-Healing ML Pipeline
 
-An automated machine learning pipeline for data drift detection, model retraining, model evaluation, and performance-based model promotion.
+A local, reproducible machine learning project that monitors synthetic transaction data for feature drift, checks whether newly labeled data is eligible for retraining, and promotes a candidate only after it passes performance gates.
 
-## Project Overview
+## Problem and motivation
 
-Machine learning models can experience performance degradation when incoming production data differs from the training distribution.
+Production inputs can change after a model is trained. A distribution change is a useful signal to investigate, but it does not prove that model performance has declined. This project demonstrates a cautious lifecycle: detect feature drift, assess labeled-data eligibility, train an isolated candidate, compare it with the approved model on the same held-out records, and preserve the approved model unless every promotion requirement passes.
 
-This project implements a self-healing ML pipeline that monitors data distributions, detects drift, triggers candidate model retraining, and promotes a new model only when it satisfies predefined performance requirements.
+## Capabilities
 
-## Key Features
+- Deterministic synthetic fraud data with four isolated dataset splits.
+- Leakage-safe scikit-learn preprocessing and Random Forest training.
+- Statistical feature drift analysis with multiple-testing correction and PSI.
+- Conditional candidate retraining using newly labeled candidate data.
+- Evaluation and six-gate promotion decisions on fixed and recent labeled holdouts.
+- Local model versioning, persisted run snapshots, recovery, and audit histories.
+- Streamlit monitoring dashboard with explicit pipeline actions and read-only comparisons.
 
-- Reproducible synthetic transaction data generation
-- Baseline machine learning model training
-- Statistical data drift detection
-- Conditional model retraining
-- Candidate model evaluation
-- Performance-based model promotion
-- Model version management
-- Interactive monitoring dashboard
+## Technology
 
-## Technology Stack
+Python 3.12, NumPy, Pandas, SciPy, scikit-learn, Streamlit, Plotly, Joblib, and pytest. Exact dependency versions are pinned in `requirements.txt`.
 
-- Python 3.12
-- Scikit-learn
-- Pandas
-- NumPy
-- SciPy
-- Streamlit
-- Plotly
-- Joblib
-- Pytest
+## Architecture
 
-## Project Architecture
+The dashboard delegates machine learning and persistence operations to a pipeline orchestrator and the modular `src/` components. Detailed module responsibilities, data flow, statistical methods, promotion criteria, and limitations are in [the architecture and methodology guide](docs/architecture.md).
 
-Implementation is organized into modular components:
+## Run locally on Windows
 
-- Data generation and preprocessing
-- Model training and evaluation
-- Drift detection
-- Automated retraining
-- Model registry
-- Monitoring dashboard
-
-## Installation
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/afzal-sohag/self-healing-ml-pipeline.git
-cd self-healing-ml-pipeline
-```
-
-### 2. Create a virtual environment
-
-```bash
-python -m venv .venv
-```
-
-### 3. Activate the virtual environment
-
-**Windows PowerShell:**
+From PowerShell at the repository root, verify Python 3.12 and create a virtual environment:
 
 ```powershell
-.venv\Scripts\Activate.ps1
+py -3.12 --version
+py -3.12 -m venv .venv
 ```
 
-### 4. Install dependencies
+Install the listed dependencies, run tests, and launch the dashboard:
 
-```bash
-pip install -r requirements.txt
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m streamlit run app/dashboard.py
 ```
 
-### 5. Run the application
+The dashboard uses synthetic data and local files. It requires no cloud service, paid API, or external dataset. Initialize the reference baseline once, then use **Run complete pipeline** to generate a production batch and execute the drift, eligibility, training, evaluation, and gated promotion workflow. Individual actions and read-only historical comparisons are also available in the dashboard.
 
-```bash
-streamlit run app/dashboard.py
-```
+## Project status
 
-## Project Status
+Steps 1 through 7 are complete. The latest full-suite validation completed successfully with **141 tests passing in 49.01 seconds**.
 
-Currently under development.
+## Limitations
+
+- All transaction records and labels are synthetic; results do not establish performance on real financial data.
+- Drift and promotion thresholds are configurable project-policy defaults, not universal statistical guarantees.
+- The registry and run state use local persistence and a local single-writer lock. This is not a distributed or multi-host production service.
+- JSONL audit histories are best-effort local logs, not transactional databases.
 
 ## License
 
-This project is licensed under the MIT License.
+MIT. See [LICENSE](LICENSE).

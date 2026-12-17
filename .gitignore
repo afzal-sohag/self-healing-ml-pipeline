@@ -4,5 +4,14 @@ __pycache__/
 .pytest_cache/
 .streamlit/secrets.toml
 .env
+.env.*
+!.env.example
 *.joblib
+*.tmp
+*.temp
 .DS_Store
+artifacts/runs/
+artifacts/models/
+artifacts/model_registry.json
+reports/*.jsonl
+reports/pipeline_operation.lock
